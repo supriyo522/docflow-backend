@@ -20,11 +20,14 @@ const allowedOrigins = new Set([
 
 app.use(cors({
   origin(origin, callback) {
-    if (!origin || allowedOrigins.has(origin)) {
-      callback(null, true);
-      return;
-    }
-    callback(new Error(`CORS blocked origin: ${origin}`));
+    const normalized = origin?.replace(/\/$/, '');
+    const isAllowed = !normalized
+      || normalized === 'http://localhost:5173'
+      || normalized === 'http://127.0.0.1:5173'
+      || normalized.endsWith('.vercel.app')
+      || [...allowedOrigins].includes(normalized);
+
+    callback(isAllowed ? null : new Error(`CORS blocked origin: ${normalized}`), isAllowed);
   },
 }));
 app.use(express.json({ limit: '200kb' }));
